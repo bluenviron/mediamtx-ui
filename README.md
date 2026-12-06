@@ -17,7 +17,7 @@ This will be embedded into all MediaMTX releases and shouldn't be downloaded unl
 
 ## Local development
 
-1. Install NodeJS `>= 24`, pnpm `>= 12`.
+1. Install NodeJS `>= 26`, pnpm `>= 12`.
 
 2. Install dependencies:
 
