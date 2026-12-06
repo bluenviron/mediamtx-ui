@@ -37,7 +37,9 @@ This will be embedded into all MediaMTX releases and shouldn't be downloaded unl
 
 ## Usage in production
 
-Check out the MediaMTX pull request that adds the UI to the server.
+The UI is intended to be served embedded inside MediaMTX, in a dedicated listener (https://localhost:8050).
+
+Check out the [MediaMTX pull request](https://github.com/bluenviron/mediamtx/pull/6650) that adds the UI to the server.
 
 ## License
 
