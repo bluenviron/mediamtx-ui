@@ -5,7 +5,7 @@
 	import Paginator from '#lib/components/Paginator.svelte';
 	import Search from '#lib/components/Search.svelte';
 	import StreamBox from '#lib/components/StreamBox.svelte';
-	import { ALL_VIEW, VIEWS, STREAMS_COLUMNS, STREAMS_ROWS } from '#lib/config.ts';
+	import { ALL_VIEW, STREAMS_COLUMNS, STREAMS_ROWS, VIEWS } from '#lib/config.ts';
 	import { pageFromURL, searchFromURL } from '#lib/pagination.ts';
 	import { pathsQueries } from '#lib/services/api/paths/queries.ts';
 
