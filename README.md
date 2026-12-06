@@ -1,5 +1,8 @@
 # mediamtx-ui
 
+[![Test](https://github.com/bluenviron/mediamtx-ui/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/bluenviron/mediamtx-ui/actions/workflows/test.yml?query=branch%3Amain)
+[![Lint](https://github.com/bluenviron/mediamtx-ui/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/bluenviron/mediamtx-ui/actions/workflows/lint.yml?query=branch%3Amain)
+
 <table>
   <tr>
     <td width="50%"><img src="screen1.png" alt="Screenshot 1" /></td>
