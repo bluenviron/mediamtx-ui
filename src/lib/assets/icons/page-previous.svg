@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50">
+  <mask id="cut">
+    <rect width="50" height="50" fill="#fff"/>
+    <path fill="#000" d="M40 15 20 25 40 35Z"/>
+  </mask>
+  <path fill="#fff" mask="url(#cut)" d="M36 8 10 25 36 42Z"/>
+</svg>
