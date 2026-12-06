@@ -20,6 +20,7 @@ jobs:
           - lint:stylelint
           - lint:prettier
           - lint:svelte-check
+
     steps:
       - uses: actions/checkout@v7
 
