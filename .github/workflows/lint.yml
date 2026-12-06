@@ -10,7 +10,17 @@ permissions:
 
 jobs:
   lint:
+    name: ${{ matrix.script }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - lint:lockfile
+          - lint:eslint
+          - lint:stylelint
+          - lint:prettier
+          - lint:svelte-check
     steps:
       - uses: actions/checkout@v7
 
@@ -23,4 +33,4 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm lint
+      - run: pnpm run ${{ matrix.script }}
