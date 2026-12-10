@@ -38,6 +38,46 @@ This will be embedded into all MediaMTX releases and shouldn't be downloaded unl
 
 5. Visit https://localhost:5173
 
+## Docker
+
+The repository ships Docker setups for production and development. All
+configurable values live in `.env` (see the comments in that file).
+
+### Production
+
+```sh
+docker compose up --build -d
+```
+
+Builds the static UI bundle and serves it with nginx under the `/ui` base
+path (redirect from `/`), on port `8050`. The `PUBLIC_*` values from
+`.env` / `compose.yml` are baked into the bundle at build time; when the UI
+is served embedded by MediaMTX, they are overridden by the `uiXXX`
+parameters injected into the HTML.
+
+### Development
+
+```sh
+docker compose -f compose-dev.yml up --build
+```
+
+Runs the Vite dev server (HTTPS, hot reload) in a container with the source
+directory bind-mounted, then open https://localhost:5173. The dev server and
+the MoQ UDP proxy listen on `0.0.0.0` (`PRIVATE_DEV_HOST=0.0.0.0`) so the
+exposed ports reach them.
+
+MediaMTX is expected to run on the host by default. To run it in Docker as
+well (built from source with FFmpeg and NVIDIA CUDA support, config in
+`data/mediamtx/`):
+
+```sh
+docker compose -f compose-dev-mediamtx.yml up --build -d
+docker compose -f compose-dev.yml up --build
+```
+
+Both files share the `mediamtx` network, and the dev server reaches
+MediaMTX via the `mediamtx` service name (`PRIVATE_MEDIAMTX_HOST`).
+
 ## Usage in production
 
 The UI is intended to be served embedded inside MediaMTX, in a dedicated listener (https://localhost:8050).
