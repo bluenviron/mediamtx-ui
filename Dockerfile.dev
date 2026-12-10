@@ -1,0 +1,19 @@
+# Dev image: Node with the pinned pnpm and pre-installed dependencies.
+# The source is bind-mounted by compose-dev.yml; the dev server is started
+# via the compose command.
+FROM node:26-alpine
+
+WORKDIR /app
+
+# Node 26 no longer ships corepack; install the pnpm version pinned in
+# package.json (packageManager field) directly.
+RUN npm install -g pnpm@12.28.0
+
+# Bake the dependencies into the image; the node_modules volume in
+# compose-dev.yml is seeded from them on first start.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+# The container runs unprivileged (user: node): make the baked dependencies
+# writable for it so the volume seed inherits the right ownership.
+RUN chown -R node:node /app/node_modules

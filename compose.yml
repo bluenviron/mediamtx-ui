@@ -1,0 +1,44 @@
+# Production: builds the static UI and serves it under /ui (nginx).
+# The PUBLIC_* values are baked into the bundle at build time (Vite) and are
+# also passed as runtime environment for completeness. When the UI is served
+# embedded by MediaMTX, these values are overridden by the uiXXX parameters
+# injected into the HTML (see src/lib/config.ts).
+services:
+  mediamtx-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PRIVATE_DEV_PORT: '5173'
+        PRIVATE_MEDIAMTX_HOST: localhost
+        PUBLIC_LIVE_PROTOCOL: moq
+        PUBLIC_STREAMS_ROWS: '2'
+        PUBLIC_STREAMS_COLUMNS: '2'
+        PUBLIC_MEDIAMTX_HOST: localhost
+        PUBLIC_MEDIAMTX_RTSP_PORT: '8554'
+        PUBLIC_MEDIAMTX_RTMP_PORT: '1935'
+        PUBLIC_MEDIAMTX_SRT_PORT: '8890'
+        PUBLIC_VIEWS: '[{"name": "View 1", "paths": ["forwarded1"]}, {"name": "View 2", "paths": ["forwarded2"]}]'
+    image: mediamtx-ui:latest
+    container_name: mediamtx-ui
+    restart: unless-stopped
+    ports:
+      # The UI is intended to be served by MediaMTX on port 8050.
+      - '8050:80'
+    environment:
+      # Vite dev server and MoQ UDP proxy listening port.
+      PRIVATE_DEV_PORT: '5173'
+      # MediaMTX host used by the dev server proxy.
+      PRIVATE_MEDIAMTX_HOST: localhost
+      # Protocol used to show live streams: moq, hls, or webrtc.
+      PUBLIC_LIVE_PROTOCOL: moq
+      # Streams page grid dimensions.
+      PUBLIC_STREAMS_ROWS: '2'
+      PUBLIC_STREAMS_COLUMNS: '2'
+      # MediaMTX host and ports shown to users in RTSP, RTMP, and SRT instructions.
+      PUBLIC_MEDIAMTX_HOST: localhost
+      PUBLIC_MEDIAMTX_RTSP_PORT: '8554'
+      PUBLIC_MEDIAMTX_RTMP_PORT: '1935'
+      PUBLIC_MEDIAMTX_SRT_PORT: '8890'
+      # Views shown in the Streams menu group: JSON list of { name, paths }.
+      PUBLIC_VIEWS: '[{"name": "View 1", "paths": ["forwarded1"]}, {"name": "View 2", "paths": ["forwarded2"]}]'
