@@ -7,6 +7,8 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+mediamtx.log
+.env
 
 # OS
 .DS_Store
