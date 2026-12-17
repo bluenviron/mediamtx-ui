@@ -1,0 +1,16 @@
+node_modules
+build
+.output
+.svelte-kit
+.vercel
+.netlify
+.wrangler
+data
+.env
+.env.*
+.git
+.github
+.DS_Store
+Thumbs.db
+screen*.png
+vite.config.ts.timestamp-*

@@ -1,0 +1,61 @@
+# Development: builds a dev image (Dockerfile.dev) and runs the Vite dev
+# server (HTTPS) with hot reload inside it. The source directory is
+# bind-mounted, MediaMTX itself is expected to run on the host.
+#
+# The dev server and the MoQ UDP proxy listen on 0.0.0.0 inside the
+# container (PRIVATE_DEV_HOST) so that the exposed ports reach them.
+# host.docker.internal resolves to the docker bridge gateway (the host),
+# which is how the container reaches MediaMTX running there.
+#
+# Usage: docker compose -f compose-dev.yml up
+# Then open https://localhost:5173
+services:
+  mediamtx-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: mediamtx-ui-dev:latest
+    container_name: mediamtx-ui-dev
+    command: ['pnpm', 'run', 'dev']
+    # Run unprivileged (uid 1000 = host user) so files written into the
+    # bind-mounted source stay owned by the host user.
+    user: node
+    networks:
+      - mediamtx
+    ports:
+      # Vite dev server (HTTPS).
+      - '${PRIVATE_DEV_PORT}:${PRIVATE_DEV_PORT}'
+      # MoQ UDP proxy.
+      - '${PRIVATE_DEV_PORT}:${PRIVATE_DEV_PORT}/udp'
+    environment:
+      # Host the Vite dev server and MoQ UDP proxy listen on; 0.0.0.0 is
+      # required so the exposed ports reach the processes.
+      PRIVATE_DEV_HOST: 0.0.0.0
+      # Vite dev server and MoQ UDP proxy listening port.
+      PRIVATE_DEV_PORT: ${PRIVATE_DEV_PORT}
+      # MediaMTX host used by the dev server proxy (MediaMTX runs on the
+      # host; use a service name if it runs in another compose service).
+      PRIVATE_MEDIAMTX_HOST: mediamtx
+      # Protocol used to show live streams: moq, hls, or webrtc.
+      PUBLIC_LIVE_PROTOCOL: moq
+      # Streams page grid dimensions.
+      PUBLIC_STREAMS_ROWS: '2'
+      PUBLIC_STREAMS_COLUMNS: '2'
+      # MediaMTX host and ports shown to users in RTSP, RTMP, and SRT instructions.
+      PUBLIC_MEDIAMTX_HOST: localhost
+      PUBLIC_MEDIAMTX_RTSP_PORT: '8554'
+      PUBLIC_MEDIAMTX_RTMP_PORT: '1935'
+      PUBLIC_MEDIAMTX_SRT_PORT: '8890'
+      # Views shown in the Streams menu group: JSON list of { name, paths }.
+      PUBLIC_VIEWS: '[{"name": "View 1", "paths": ["forwarded1"]}, {"name": "View 2", "paths": ["forwarded2"]}]'
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+volumes:
+  node_modules:
+
+networks:
+  mediamtx:
+    external: false
+    name: "mediamtx"

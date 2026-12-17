@@ -72,13 +72,14 @@ const configureMoQProxy = (): NonNullable<ProxyOptions['configure']> => {
 };
 
 export default defineConfig(({ mode }) => {
-	const { PRIVATE_DEV_PORT, PRIVATE_MEDIAMTX_HOST } = loadEnv(
+	const { PRIVATE_DEV_PORT, PRIVATE_MEDIAMTX_HOST, PRIVATE_DEV_HOST } = loadEnv(
 		mode,
 		import.meta.dirname,
 		'PRIVATE_'
 	);
 	const devPort = Number(PRIVATE_DEV_PORT);
 	const mediamtxHost = PRIVATE_MEDIAMTX_HOST!;
+	const devHost = PRIVATE_DEV_HOST;
 
 	return {
 		envPrefix: ['VITE_', 'PUBLIC_'],
@@ -104,9 +105,10 @@ export default defineConfig(({ mode }) => {
 			basicSsl({
 				ttlDays: 365
 			}),
-			udpProxyPlugin('localhost', devPort, mediamtxHost, 8892)
+			udpProxyPlugin(devHost ?? 'localhost', devPort, mediamtxHost, 8892)
 		],
 		server: {
+			host: devHost,
 			port: devPort,
 			strictPort: true,
 			proxy: {

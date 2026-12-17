@@ -71,6 +71,10 @@ const udpProxyPlugin = (
 				});
 
 				proxy.on('error', (error) => {
+					const code = (error as NodeJS.ErrnoException).code;
+					if (code === 'EAFNOSUPPORT' || code === 'EADDRNOTAVAIL') {
+						return;
+					}
 					console.error(`[udp-proxy] ${type} proxy failed: ${error.message}`);
 				});
 
