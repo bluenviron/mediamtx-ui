@@ -11,7 +11,9 @@ interface ServerParameters {
 	allStreamsCols: number;
 	host: string;
 	rtspPort: number;
+	rtspEncryptedOnly: boolean;
 	rtmpPort: number;
+	rtmpEncryptedOnly: boolean;
 	srtPort: number;
 }
 
@@ -129,9 +131,17 @@ export const MEDIAMTX_RTSP_PORT = parameter(
 	'rtspPort',
 	Number(import.meta.env.PUBLIC_MEDIAMTX_RTSP_PORT)
 );
+export const MEDIAMTX_RTSP_ENCRYPTED_ONLY = parameter(
+	'rtspEncryptedOnly',
+	import.meta.env.PUBLIC_MEDIAMTX_RTSP_ENCRYPTED_ONLY === 'true'
+);
 export const MEDIAMTX_RTMP_PORT = parameter(
 	'rtmpPort',
 	Number(import.meta.env.PUBLIC_MEDIAMTX_RTMP_PORT)
+);
+export const MEDIAMTX_RTMP_ENCRYPTED_ONLY = parameter(
+	'rtmpEncryptedOnly',
+	import.meta.env.PUBLIC_MEDIAMTX_RTMP_ENCRYPTED_ONLY === 'true'
 );
 export const MEDIAMTX_SRT_PORT = parameter(
 	'srtPort',

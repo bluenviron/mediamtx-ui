@@ -15,7 +15,9 @@
 	import TableRow from '#lib/components/TableRow.svelte';
 	import {
 		MEDIAMTX_HOST,
+		MEDIAMTX_RTMP_ENCRYPTED_ONLY,
 		MEDIAMTX_RTMP_PORT,
+		MEDIAMTX_RTSP_ENCRYPTED_ONLY,
 		MEDIAMTX_RTSP_PORT,
 		MEDIAMTX_SRT_PORT
 	} from '#lib/config.ts';
@@ -26,6 +28,15 @@
 	type ReadProtocol = BrowserReadProtocol | 'rtsp' | 'rtmp' | 'srt';
 
 	type ReadInstructions = { description: string; url: string; command: string };
+
+	const protocolLabels = {
+		moq: 'Media-over-QUIC',
+		webrtc: 'WebRTC',
+		rtmp: MEDIAMTX_RTMP_ENCRYPTED_ONLY ? 'RTMPS' : 'RTMP',
+		rtsp: MEDIAMTX_RTSP_ENCRYPTED_ONLY ? 'RTSPS' : 'RTSP',
+		hls: 'HLS',
+		srt: 'SRT'
+	};
 
 	const name = $derived(page.params.name ?? '');
 
@@ -43,17 +54,19 @@
 	): ReadInstructions => {
 		switch (protocol) {
 			case 'rtsp': {
-				const url = `rtsp://${MEDIAMTX_HOST}:${MEDIAMTX_RTSP_PORT}/${name}`;
+				const label = protocolLabels.rtsp;
+				const url = `${label.toLowerCase()}://${MEDIAMTX_HOST}:${MEDIAMTX_RTSP_PORT}/${name}`;
 				return {
-					description: 'Read with any RTSP client, for instance VLC or FFmpeg, by using this URL:',
+					description: `Read with any ${label} client, for instance VLC or FFmpeg, by using this URL:`,
 					url,
 					command: `ffplay ${url}`
 				};
 			}
 			case 'rtmp': {
-				const url = `rtmp://${MEDIAMTX_HOST}:${MEDIAMTX_RTMP_PORT}/${name}`;
+				const label = protocolLabels.rtmp;
+				const url = `${label.toLowerCase()}://${MEDIAMTX_HOST}:${MEDIAMTX_RTMP_PORT}/${name}`;
 				return {
-					description: 'Read with any RTMP client, for instance VLC or FFmpeg, by using this URL:',
+					description: `Read with any ${label} client, for instance VLC or FFmpeg, by using this URL:`,
 					url,
 					command: `ffplay ${url}`
 				};
@@ -142,12 +155,12 @@
 		<p>
 			<span>Protocol:</span>
 			<Select bind:value={protocol}>
-				<option value="moq">Media-over-QUIC</option>
-				<option value="webrtc">WebRTC</option>
-				<option value="rtmp">RTMP</option>
-				<option value="rtsp">RTSP</option>
-				<option value="hls">HLS</option>
-				<option value="srt">SRT</option>
+				<option value="moq">{protocolLabels.moq}</option>
+				<option value="webrtc">{protocolLabels.webrtc}</option>
+				<option value="rtmp">{protocolLabels.rtmp}</option>
+				<option value="rtsp">{protocolLabels.rtsp}</option>
+				<option value="hls">{protocolLabels.hls}</option>
+				<option value="srt">{protocolLabels.srt}</option>
 			</Select>
 		</p>
 		<Button onclick={read}>Read</Button>
@@ -155,7 +168,7 @@
 </div>
 
 {#if instructions}
-	<Dialog bind:this={dialog} title={`Read with ${protocol.toUpperCase()}`}>
+	<Dialog bind:this={dialog} title={`Read with ${protocolLabels[protocol]}`}>
 		<p>{instructions.description}</p>
 		<p><code>{instructions.url}</code></p>
 		<p>Example:</p>
