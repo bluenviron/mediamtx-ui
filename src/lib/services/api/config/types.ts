@@ -22,6 +22,19 @@ type AuthInternalUser = {
 	user?: string;
 };
 
+export type UIViewPath = {
+	name: string;
+	rows?: number;
+	cols?: number;
+};
+
+export type UIView = {
+	name: string;
+	rows?: number;
+	cols?: number;
+	paths: UIViewPath[];
+};
+
 type WebRTCICEServer = {
 	clientOnly?: boolean;
 	password?: string;
@@ -160,8 +173,11 @@ export type GlobalConf = {
 	udpWriteBufferSize?: number;
 	ui?: boolean;
 	uiAddress?: string;
+	uiAllStreamsCols?: number;
+	uiAllStreamsRows?: number;
 	uiServerCert?: string;
 	uiServerKey?: string;
+	uiViews?: UIView[];
 	webrtc?: boolean;
 	webrtcAdditionalHosts?: string[];
 	webrtcAddress?: string;
