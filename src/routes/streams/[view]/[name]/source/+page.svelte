@@ -7,10 +7,10 @@
 	import Select from '#lib/components/Select.svelte';
 	import SourceDetails from '#lib/components/SourceDetails.svelte';
 	import {
-		PUBLIC_MEDIAMTX_HOST,
-		PUBLIC_MEDIAMTX_RTMP_PORT,
-		PUBLIC_MEDIAMTX_RTSP_PORT,
-		PUBLIC_MEDIAMTX_SRT_PORT
+		MEDIAMTX_HOST,
+		MEDIAMTX_RTMP_PORT,
+		MEDIAMTX_RTSP_PORT,
+		MEDIAMTX_SRT_PORT
 	} from '#lib/config.ts';
 	import { pathsQueries } from '#lib/services/api/paths/queries.ts';
 
@@ -37,7 +37,7 @@
 	): PublishInstructions => {
 		switch (protocol) {
 			case 'rtsp': {
-				const url = `rtsp://${PUBLIC_MEDIAMTX_HOST}:${PUBLIC_MEDIAMTX_RTSP_PORT}/${name}`;
+				const url = `rtsp://${MEDIAMTX_HOST}:${MEDIAMTX_RTSP_PORT}/${name}`;
 				return {
 					description: 'Publish with any RTSP client, for instance FFmpeg, by using this URL:',
 					url,
@@ -45,7 +45,7 @@
 				};
 			}
 			case 'rtmp': {
-				const url = `rtmp://${PUBLIC_MEDIAMTX_HOST}:${PUBLIC_MEDIAMTX_RTMP_PORT}/${name}`;
+				const url = `rtmp://${MEDIAMTX_HOST}:${MEDIAMTX_RTMP_PORT}/${name}`;
 				return {
 					description:
 						'Publish with any RTMP client, for instance OBS or FFmpeg, by using this URL:',
@@ -54,7 +54,7 @@
 				};
 			}
 			case 'srt': {
-				const url = `srt://${PUBLIC_MEDIAMTX_HOST}:${PUBLIC_MEDIAMTX_SRT_PORT}?streamid=publish:${name}`;
+				const url = `srt://${MEDIAMTX_HOST}:${MEDIAMTX_SRT_PORT}?streamid=publish:${name}`;
 				return {
 					description:
 						'Publish with any SRT client, for instance OBS or FFmpeg, by using this URL:',

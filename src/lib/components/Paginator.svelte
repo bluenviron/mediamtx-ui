@@ -10,15 +10,23 @@
 		page,
 		itemCount,
 		itemsPerPage = ITEMS_PER_PAGE,
+		range,
 		param = 'page'
-	}: { page: number; itemCount: number; itemsPerPage?: number; param?: string } = $props();
+	}: {
+		page: number;
+		itemCount: number;
+		itemsPerPage?: number;
+		range?: { offset: number; length: number };
+		param?: string;
+	} = $props();
 
-	const offset = $derived(page * itemsPerPage);
+	const offset = $derived(range?.offset ?? page * itemsPerPage);
+	const end = $derived(offset + (range?.length ?? itemsPerPage));
 	const hasItems = $derived(offset < itemCount);
 	const firstItem = $derived(hasItems ? offset + 1 : 0);
-	const lastItem = $derived(hasItems ? Math.min(offset + itemsPerPage, itemCount) : 0);
+	const lastItem = $derived(hasItems ? Math.min(end, itemCount) : 0);
 	const canGoBack = $derived(page > 0);
-	const canGoForward = $derived(offset + itemsPerPage < itemCount);
+	const canGoForward = $derived(end < itemCount);
 
 	const hrefFor = (n: number) => {
 		const params = cloneSearchParams(currentPage.url.searchParams);

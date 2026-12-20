@@ -1,17 +1,14 @@
+import type { UIView, UIViewPath } from '#lib/services/api/config/types.ts';
+
 export const ALL_VIEW = 'all';
 
 export type LiveProtocol = 'moq' | 'hls' | 'webrtc';
 
-export interface View {
-	name: string;
-	paths: string[];
-}
-
 interface ServerParameters {
 	liveProtocol: LiveProtocol;
-	views: View[];
-	streamsRows: number;
-	streamsColumns: number;
+	views: UIView[];
+	allStreamsRows: number;
+	allStreamsCols: number;
 	host: string;
 	rtspPort: number;
 	rtmpPort: number;
@@ -24,17 +21,51 @@ declare global {
 	}
 }
 
-const isView = (value: unknown): value is View => {
+const DEFAULT_VIEW_SIZE = 2;
+
+type View = {
+	name: string;
+	rows: number;
+	cols: number;
+	paths: Required<UIViewPath>[];
+};
+
+const isDimension = (value: unknown): value is number =>
+	typeof value === 'number' && Number.isInteger(value) && value >= 1;
+
+const isViewPath = (value: unknown, viewRows: number, viewCols: number): value is UIViewPath => {
 	if (typeof value !== 'object' || value === null) {
 		return false;
 	}
-	const { name, paths } = value as Record<string, unknown>;
+	const { name, rows = 1, cols = 1 } = value as Record<string, unknown>;
+	return (
+		typeof name === 'string' &&
+		name !== '' &&
+		isDimension(rows) &&
+		rows <= viewRows &&
+		isDimension(cols) &&
+		cols <= viewCols
+	);
+};
+
+const isView = (value: unknown): value is UIView => {
+	if (typeof value !== 'object' || value === null) {
+		return false;
+	}
+	const {
+		name,
+		rows = DEFAULT_VIEW_SIZE,
+		cols = DEFAULT_VIEW_SIZE,
+		paths
+	} = value as Record<string, unknown>;
 	return (
 		typeof name === 'string' &&
 		name !== '' &&
 		name !== ALL_VIEW &&
+		isDimension(rows) &&
+		isDimension(cols) &&
 		Array.isArray(paths) &&
-		paths.every((p) => typeof p === 'string')
+		paths.every((p) => isViewPath(p, rows, cols))
 	);
 };
 
@@ -54,14 +85,21 @@ const parseViews = (raw: unknown): View[] => {
 	if (!Array.isArray(decoded)) {
 		return [];
 	}
-	const views = decoded.filter((v): v is View => {
+	const views = decoded.filter((v): v is UIView => {
 		const valid = isView(v);
 		if (!valid) {
 			console.warn('ignoring invalid view', v);
 		}
 		return valid;
 	});
-	return views.filter((v, i) => views.findIndex((o) => o.name === v.name) === i);
+	return views
+		.filter((v, i) => views.findIndex((o) => o.name === v.name) === i)
+		.map(({ name, rows = DEFAULT_VIEW_SIZE, cols = DEFAULT_VIEW_SIZE, paths }) => ({
+			name,
+			rows,
+			cols,
+			paths: paths.map(({ name, rows = 1, cols = 1 }) => ({ name, rows, cols }))
+		}));
 };
 
 // When the UI is served by MediaMTX, parameters are taken from the server
@@ -76,27 +114,30 @@ export const LIVE_PROTOCOL = parameter(
 	'liveProtocol',
 	import.meta.env.PUBLIC_LIVE_PROTOCOL as LiveProtocol
 );
-export const STREAMS_ROWS = parameter('streamsRows', Number(import.meta.env.PUBLIC_STREAMS_ROWS));
-export const STREAMS_COLUMNS = parameter(
-	'streamsColumns',
-	Number(import.meta.env.PUBLIC_STREAMS_COLUMNS)
+export const ALL_STREAMS_ROWS = parameter(
+	'allStreamsRows',
+	Number(import.meta.env.PUBLIC_ALL_STREAMS_ROWS)
+);
+export const ALL_STREAMS_COLS = parameter(
+	'allStreamsCols',
+	Number(import.meta.env.PUBLIC_ALL_STREAMS_COLS)
 );
 
-export const PUBLIC_MEDIAMTX_HOST =
+export const MEDIAMTX_HOST =
 	parameter('host', import.meta.env.PUBLIC_MEDIAMTX_HOST) || window.location.hostname;
-export const PUBLIC_MEDIAMTX_RTSP_PORT = parameter(
+export const MEDIAMTX_RTSP_PORT = parameter(
 	'rtspPort',
 	Number(import.meta.env.PUBLIC_MEDIAMTX_RTSP_PORT)
 );
-export const PUBLIC_MEDIAMTX_RTMP_PORT = parameter(
+export const MEDIAMTX_RTMP_PORT = parameter(
 	'rtmpPort',
 	Number(import.meta.env.PUBLIC_MEDIAMTX_RTMP_PORT)
 );
-export const PUBLIC_MEDIAMTX_SRT_PORT = parameter(
+export const MEDIAMTX_SRT_PORT = parameter(
 	'srtPort',
 	Number(import.meta.env.PUBLIC_MEDIAMTX_SRT_PORT)
 );
 
 export const VIEWS = parseViews(
-	parameter('views', import.meta.env.PUBLIC_VIEWS as unknown as View[])
+	parameter('views', import.meta.env.PUBLIC_VIEWS as unknown as UIView[])
 );

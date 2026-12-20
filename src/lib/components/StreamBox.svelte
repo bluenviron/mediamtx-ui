@@ -6,10 +6,15 @@
 
 	import StreamIcons from './StreamIcons.svelte';
 
-	let { name, view = ALL_VIEW }: { name: string; view?: string } = $props();
+	let {
+		name,
+		view = ALL_VIEW,
+		gridRow,
+		gridColumn
+	}: { name: string; view?: string; gridRow?: string; gridColumn?: string } = $props();
 </script>
 
-<div class="component">
+<div class="component" style:grid-row={gridRow} style:grid-column={gridColumn}>
 	<div class="video">
 		<a
 			class="inner"
