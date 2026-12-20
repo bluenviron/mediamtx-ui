@@ -83,17 +83,29 @@
 
 	const pageNum = $derived(pageFromURL(page.url, 'page'));
 
+	const path = createQuery(() => ({
+		...pathsQueries.get(name),
+		refetchInterval: 5_000
+	}));
+
 	const readers = createQuery(() => ({
 		...pathsQueries.readers(name, pageNum, ITEMS_PER_PAGE),
+		enabled: !path.isError && (path.data?.available ?? false),
 		refetchInterval: 5_000
 	}));
 </script>
 
 <div class="component">
-	<h2>Current readers</h2>
+	<section>
+		<h2>Current readers</h2>
 
-	<div class="readers">
-		{#if readers.isError}
+		{#if path.isError}
+			<p>Error: {path.error.message}</p>
+		{:else if !path.data}
+			<p>Loading…</p>
+		{:else if !path.data.available}
+			<p>Stream is unavailable.</p>
+		{:else if readers.isError}
 			<p>Error: {readers.error.message}</p>
 		{:else if readers.data}
 			<Table>
@@ -122,11 +134,11 @@
 		{:else}
 			<p>Loading…</p>
 		{/if}
-	</div>
+	</section>
 
-	<h2>Read the stream</h2>
+	<section class="read">
+		<h2>Read the stream</h2>
 
-	<div class="read">
 		<p>
 			<span>Protocol:</span>
 			<Select bind:value={protocol}>
@@ -139,7 +151,7 @@
 			</Select>
 		</p>
 		<Button onclick={read}>Read</Button>
-	</div>
+	</section>
 </div>
 
 {#if instructions}
@@ -159,8 +171,8 @@
 	.component {
 		text-align: center;
 	}
-	.readers {
-		margin-bottom: 40px;
+	section {
+		margin-bottom: 60px;
 	}
 	.bottom-bar {
 		display: flex;
