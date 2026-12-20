@@ -35,9 +35,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: bundle
+          name: mediamtx-ui.tar.gz
           path: mediamtx-ui.tar.gz
-          if-no-files-found: error
 
   notarize:
     needs: build
@@ -46,20 +45,20 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: bundle
-          path: release
+          name: mediamtx-ui.tar.gz
+          path: bundle
 
       - run: sha256sum -b mediamtx-ui.tar.gz > checksums.sha256
-        working-directory: release
+        working-directory: bundle
 
       - uses: actions/attest@v4.2.2
         with:
-          subject-path: '${{ github.workspace }}/release/*'
+          subject-path: '${{ github.workspace }}/bundle/*'
 
       - uses: actions/upload-artifact@v7
         with:
-          name: release
-          path: release
+          name: checksums.sha256
+          path: bundle/checksums.sha256
 
   github_release:
     needs: notarize
@@ -68,11 +67,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: release
-          path: release
+          path: bundle
+          merge-multiple: true
 
       - run: |
-          gh release create "$GITHUB_REF_NAME" release/mediamtx-ui.tar.gz release/checksums.sha256 \
+          gh release create "$GITHUB_REF_NAME" bundle/mediamtx-ui.tar.gz bundle/checksums.sha256 \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
