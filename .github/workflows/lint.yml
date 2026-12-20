@@ -9,17 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  lint:
-    name: ${{ matrix.script }}
+  lint_esint:
     runs-on: ubuntu-26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        script:
-          - lint:eslint
-          - lint:stylelint
-          - lint:prettier
-          - lint:svelte-check
 
     steps:
       - uses: actions/checkout@v7
@@ -33,4 +24,55 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm run ${{ matrix.script }}
+      - run: pnpm run lint:eslint
+
+  lint_stylelint:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run lint:stylelint
+
+  lint_prettier:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run lint:prettier
+
+  lint_svelte_check:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run lint:svelte-check
