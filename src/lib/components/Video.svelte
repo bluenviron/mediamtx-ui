@@ -93,6 +93,9 @@
 		border-radius: 4px 0 0 0;
 		background: rgba(0, 0, 0, 0.8);
 	}
+	.fullscreen:hover {
+		background: rgba(32, 32, 32, 0.8);
+	}
 	.fullscreen img {
 		width: 100%;
 		height: 100%;
