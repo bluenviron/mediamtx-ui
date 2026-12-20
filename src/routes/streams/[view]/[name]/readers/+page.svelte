@@ -14,6 +14,7 @@
 	import TableHeadCol from '#lib/components/TableHeadCol.svelte';
 	import TableRow from '#lib/components/TableRow.svelte';
 	import {
+		MEDIAMTX_AVAILABLE_PROTOCOLS,
 		MEDIAMTX_HOST,
 		MEDIAMTX_RTMP_ENCRYPTED_ONLY,
 		MEDIAMTX_RTMP_PORT,
@@ -40,7 +41,10 @@
 
 	const name = $derived(page.params.name ?? '');
 
-	let protocol = $state<ReadProtocol>('moq');
+	const protocols = (Object.keys(protocolLabels) as ReadProtocol[]).filter((protocol) =>
+		MEDIAMTX_AVAILABLE_PROTOCOLS.includes(protocol)
+	);
+	let protocol = $state(protocols.at(0));
 	let dialog = $state<ReturnType<typeof Dialog>>();
 
 	const isBrowserReadProtocol = (protocol: ReadProtocol): protocol is BrowserReadProtocol =>
@@ -83,11 +87,11 @@
 	};
 
 	const instructions = $derived(
-		isBrowserReadProtocol(protocol) ? undefined : instructionsOf(protocol, name)
+		protocol && !isBrowserReadProtocol(protocol) ? instructionsOf(protocol, name) : undefined
 	);
 
 	const read = () => {
-		if (isBrowserReadProtocol(protocol)) {
+		if (protocol && isBrowserReadProtocol(protocol)) {
 			window.open(readPageURL(protocol, name), '_blank');
 			return;
 		}
@@ -152,22 +156,23 @@
 	<section class="read">
 		<h2>Read the stream</h2>
 
-		<p>
-			<span>Protocol:</span>
-			<Select bind:value={protocol}>
-				<option value="moq">{protocolLabels.moq}</option>
-				<option value="webrtc">{protocolLabels.webrtc}</option>
-				<option value="rtmp">{protocolLabels.rtmp}</option>
-				<option value="rtsp">{protocolLabels.rtsp}</option>
-				<option value="hls">{protocolLabels.hls}</option>
-				<option value="srt">{protocolLabels.srt}</option>
-			</Select>
-		</p>
-		<Button onclick={read}>Read</Button>
+		{#if protocol}
+			<p>
+				<span>Protocol:</span>
+				<Select bind:value={protocol}>
+					{#each protocols as option (option)}
+						<option value={option}>{protocolLabels[option]}</option>
+					{/each}
+				</Select>
+			</p>
+			<Button onclick={read}>Read</Button>
+		{:else}
+			<p>No reading protocols are available.</p>
+		{/if}
 	</section>
 </div>
 
-{#if instructions}
+{#if protocol && instructions}
 	<Dialog bind:this={dialog} title={`Read with ${protocolLabels[protocol]}`}>
 		<p>{instructions.description}</p>
 		<p><code>{instructions.url}</code></p>

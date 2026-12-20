@@ -6,6 +6,7 @@ export type LiveProtocol = 'moq' | 'hls' | 'webrtc';
 
 interface ServerParameters {
 	liveProtocol: LiveProtocol;
+	availableProtocols: string[];
 	views: UIView[];
 	allStreamsRows: number;
 	allStreamsCols: number;
@@ -127,6 +128,12 @@ export const ALL_STREAMS_COLS = parameter(
 
 export const MEDIAMTX_HOST =
 	parameter('host', import.meta.env.PUBLIC_MEDIAMTX_HOST) || window.location.hostname;
+export const MEDIAMTX_AVAILABLE_PROTOCOLS = parameter(
+	'availableProtocols',
+	(import.meta.env.PUBLIC_MEDIAMTX_AVAILABLE_PROTOCOLS ?? '')
+		.split(',')
+		.map((protocol: string) => protocol.trim())
+);
 export const MEDIAMTX_RTSP_PORT = parameter(
 	'rtspPort',
 	Number(import.meta.env.PUBLIC_MEDIAMTX_RTSP_PORT)
