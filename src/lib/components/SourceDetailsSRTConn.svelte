@@ -10,6 +10,9 @@
 	import Bitrate from './Bitrate.svelte';
 	import ExternalLink from './ExternalLink.svelte';
 	import KickButton from './KickButton.svelte';
+	import SourceDetailsKey from './SourceDetailsKey.svelte';
+	import SourceDetailsTable from './SourceDetailsTable.svelte';
+	import SourceDetailsValue from './SourceDetailsValue.svelte';
 
 	let { id }: { id: string } = $props();
 
@@ -17,44 +20,29 @@
 	const session = createQuery(() => srtConnsQueries.get(id));
 </script>
 
-<dl>
-	<dt>Type</dt>
-	<dd>{pathTypeLabel(type)}</dd>
-	<dt>ID</dt>
-	<dd>
+<SourceDetailsTable>
+	<SourceDetailsKey>Type</SourceDetailsKey>
+	<SourceDetailsValue>{pathTypeLabel(type)}</SourceDetailsValue>
+	<SourceDetailsKey>ID</SourceDetailsKey>
+	<SourceDetailsValue>
 		{#if id}
 			<ExternalLink href={resolve('/monitor/sessions/srt/conns/[uuid]', { uuid: id })} label={id} />
 		{/if}
-	</dd>
-	<dt>Remote address</dt>
-	<dd>{session.data?.remoteAddr ?? '-'}</dd>
-	<dt>User</dt>
-	<dd>{session.data?.user || '-'}</dd>
+	</SourceDetailsValue>
+	<SourceDetailsKey>Remote address</SourceDetailsKey>
+	<SourceDetailsValue>{session.data?.remoteAddr ?? '-'}</SourceDetailsValue>
+	<SourceDetailsKey>User</SourceDetailsKey>
+	<SourceDetailsValue>{session.data?.user || '-'}</SourceDetailsValue>
 	{#if session.data}
-		<dt>Inbound bytes</dt>
-		<dd>{formatBytes(session.data.bytesReceived)}</dd>
-		<dt>Inbound bitrate</dt>
-		<dd><Bitrate counter={session.data.bytesReceived} updatedAt={session.dataUpdatedAt} /></dd>
+		<SourceDetailsKey>Inbound bytes</SourceDetailsKey>
+		<SourceDetailsValue>{formatBytes(session.data.bytesReceived)}</SourceDetailsValue>
+		<SourceDetailsKey>Inbound bitrate</SourceDetailsKey>
+		<SourceDetailsValue>
+			<Bitrate counter={session.data.bytesReceived} updatedAt={session.dataUpdatedAt} />
+		</SourceDetailsValue>
 	{/if}
-	<dt>Actions</dt>
-	<dd>
+	<SourceDetailsKey>Actions</SourceDetailsKey>
+	<SourceDetailsValue>
 		<KickButton kick={() => srtConnsAPI.kick(id)} queryKey={srtConnsQueries.all()} />
-	</dd>
-</dl>
-
-<style>
-	dl {
-		display: grid;
-		grid-template-columns: max-content max-content;
-		gap: 8px 20px;
-		justify-content: center;
-		margin: 0;
-		text-align: left;
-	}
-	dt {
-		font-weight: bold;
-	}
-	dd {
-		margin: 0;
-	}
-</style>
+	</SourceDetailsValue>
+</SourceDetailsTable>
