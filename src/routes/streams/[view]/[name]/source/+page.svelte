@@ -7,6 +7,7 @@
 	import Select from '#lib/components/Select.svelte';
 	import SourceDetails from '#lib/components/SourceDetails.svelte';
 	import {
+		MEDIAMTX_AVAILABLE_PROTOCOLS,
 		MEDIAMTX_HOST,
 		MEDIAMTX_RTMP_ENCRYPTED_ONLY,
 		MEDIAMTX_RTMP_PORT,
@@ -35,7 +36,10 @@
 		refetchInterval: 5_000
 	}));
 
-	let protocol = $state<PublishProtocol>('moq');
+	const protocols = (Object.keys(protocolLabels) as PublishProtocol[]).filter((protocol) =>
+		MEDIAMTX_AVAILABLE_PROTOCOLS.includes(protocol)
+	);
+	let protocol = $state(protocols.at(0));
 	let dialog = $state<ReturnType<typeof Dialog>>();
 
 	const publishPageURL = (protocol: PublishProtocol, name: string) =>
@@ -76,7 +80,9 @@
 	};
 
 	const instructions = $derived(
-		protocol === 'moq' || protocol === 'webrtc' ? undefined : instructionsOf(protocol, name)
+		!protocol || protocol === 'moq' || protocol === 'webrtc'
+			? undefined
+			: instructionsOf(protocol, name)
 	);
 
 	const publish = () => {
@@ -106,21 +112,23 @@
 	<section class="publish">
 		<h2>Publish the stream</h2>
 
-		<p>
-			<span>Protocol:</span>
-			<Select bind:value={protocol}>
-				<option value="moq">{protocolLabels.moq}</option>
-				<option value="webrtc">{protocolLabels.webrtc}</option>
-				<option value="rtmp">{protocolLabels.rtmp}</option>
-				<option value="rtsp">{protocolLabels.rtsp}</option>
-				<option value="srt">{protocolLabels.srt}</option>
-			</Select>
-		</p>
-		<Button onclick={publish}>Publish</Button>
+		{#if protocol}
+			<p>
+				<span>Protocol:</span>
+				<Select bind:value={protocol}>
+					{#each protocols as option (option)}
+						<option value={option}>{protocolLabels[option]}</option>
+					{/each}
+				</Select>
+			</p>
+			<Button onclick={publish}>Publish</Button>
+		{:else}
+			<p>No publishing protocols are available.</p>
+		{/if}
 	</section>
 </div>
 
-{#if instructions}
+{#if protocol && instructions}
 	<Dialog bind:this={dialog} title={`Publish with ${protocolLabels[protocol]}`}>
 		<p>{instructions.description}</p>
 		<p><code>{instructions.url}</code></p>

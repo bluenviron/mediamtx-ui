@@ -175,6 +175,7 @@ export type GlobalConf = {
 	uiAddress?: string;
 	uiAllStreamsCols?: number;
 	uiAllStreamsRows?: number;
+	uiAvailableProtocols?: string[];
 	uiServerCert?: string;
 	uiServerKey?: string;
 	uiViews?: UIView[];
