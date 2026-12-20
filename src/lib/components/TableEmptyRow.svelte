@@ -8,7 +8,7 @@
 
 <style>
 	td {
-		padding: 50px 0;
+		padding: 40px 0;
 		text-align: center;
 	}
 </style>

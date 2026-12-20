@@ -79,9 +79,9 @@
 </script>
 
 <div class="component">
-	<h2>Current source</h2>
+	<section>
+		<h2>Current source</h2>
 
-	<div class="current">
 		{#if path.isError}
 			<p>Error: {path.error.message}</p>
 		{:else if path.data?.source}
@@ -91,11 +91,11 @@
 		{:else}
 			<p>Loading…</p>
 		{/if}
-	</div>
+	</section>
 
-	<h2>Publish the stream</h2>
+	<section class="publish">
+		<h2>Publish the stream</h2>
 
-	<div class="publish">
 		<p>
 			<span>Protocol:</span>
 			<Select bind:value={protocol}>
@@ -107,7 +107,7 @@
 			</Select>
 		</p>
 		<Button onclick={publish}>Publish</Button>
-	</div>
+	</section>
 </div>
 
 {#if instructions}
@@ -123,8 +123,8 @@
 	.component {
 		text-align: center;
 	}
-	.current {
-		margin-bottom: 80px;
+	section {
+		margin-bottom: 60px;
 	}
 	.publish span {
 		margin-right: 10px;

@@ -3,6 +3,7 @@ import type { ForwardDestList, Path, PathList, PathReaderList } from './types.ts
 export const pathsAPI = {
 	list: async (page: number, itemsPerPage: number, search: string): Promise<PathList> => {
 		const url = new URL('/api/v3/paths/list', window.location.origin);
+		url.searchParams.set('includeRecordings', 'true');
 		url.searchParams.set('page', String(page));
 		url.searchParams.set('itemsPerPage', String(itemsPerPage));
 		if (search !== '') {
