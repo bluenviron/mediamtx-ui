@@ -1,6 +1,7 @@
 export type Encryption = 'no' | 'optional' | 'strict';
+export type LiveProtocol = 'moq' | 'hls' | 'webrtc';
 
-type AuthAction = 'publish' | 'read' | 'playback' | 'api' | 'metrics' | 'pprof';
+type AuthAction = 'publish' | 'read' | 'playback' | 'api' | 'metrics' | 'pprof' | 'ui';
 type AuthMethod = 'internal' | 'http' | 'jwt';
 type HLSVariant = 'mpegts' | 'fmp4' | 'lowLatency';
 type LogDestination = 'stdout' | 'file' | 'syslog';
@@ -53,10 +54,12 @@ export type GlobalConf = {
 	apiServerKey?: string;
 	apiTrustedProxies?: string[];
 	authHTTPAddress?: string;
+	authHTTPExclude?: AuthInternalUserPermission[] | null;
 	authHTTPFingerprint?: string;
 	authInternalUsers?: AuthInternalUser[];
 	authJWTAudience?: string;
 	authJWTClaimKey?: string;
+	authJWTExclude?: AuthInternalUserPermission[] | null;
 	authJWTInHTTPQuery?: boolean | null;
 	authJWTIssuer?: string;
 	authJWTJWKS?: string;
@@ -175,6 +178,8 @@ export type GlobalConf = {
 	uiAddress?: string;
 	uiAllStreamsCols?: number;
 	uiAllStreamsRows?: number;
+	uiHost?: string;
+	uiLiveProtocol?: LiveProtocol;
 	uiServerCert?: string;
 	uiServerKey?: string;
 	uiViews?: UIView[];
@@ -206,7 +211,7 @@ export type GlobalConf = {
 };
 
 export type InternalUserPermission = {
-	action: string;
+	action: AuthAction;
 	path: string;
 };
 

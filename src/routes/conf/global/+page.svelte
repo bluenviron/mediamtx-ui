@@ -176,6 +176,53 @@
 			/>
 		</ConfSection>
 
+		<ConfSection title="Web UI">
+			<ConfParam search={normalizedSearch} key="ui" value={conf.ui} render={BooleanRenderer} />
+			<ConfParam
+				search={normalizedSearch}
+				key="uiAddress"
+				value={conf.uiAddress}
+				render={CodeRenderer}
+			/>
+			<ConfParam
+				search={normalizedSearch}
+				key="uiServerKey"
+				value={conf.uiServerKey}
+				render={CodeRenderer}
+			/>
+			<ConfParam
+				search={normalizedSearch}
+				key="uiServerCert"
+				value={conf.uiServerCert}
+				render={CodeRenderer}
+			/>
+			<ConfParam
+				search={normalizedSearch}
+				key="uiLiveProtocol"
+				value={conf.uiLiveProtocol}
+				render={TextRenderer}
+			/>
+			<ConfParam
+				search={normalizedSearch}
+				key="uiAllStreamsRows"
+				value={conf.uiAllStreamsRows}
+				render={NumberRenderer}
+			/>
+			<ConfParam
+				search={normalizedSearch}
+				key="uiAllStreamsCols"
+				value={conf.uiAllStreamsCols}
+				render={NumberRenderer}
+			/>
+			<ConfParam search={normalizedSearch} key="uiHost" value={conf.uiHost} render={TextRenderer} />
+			<ConfParam
+				search={normalizedSearch}
+				key="uiViews"
+				value={conf.uiViews}
+				render={ListRenderer}
+			/>
+		</ConfSection>
+
 		<ConfSection title="Control API">
 			<ConfParam search={normalizedSearch} key="api" value={conf.api} render={BooleanRenderer} />
 			<ConfParam
