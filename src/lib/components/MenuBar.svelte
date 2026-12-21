@@ -31,6 +31,17 @@
 		<li>
 			<span class="group-title">Streams</span>
 			<ul>
+				<li>
+					<a
+						href={resolve('/streams/[view]', { view: ALL_VIEW })}
+						aria-current={page.route.id?.startsWith('/streams/[view]')
+							? currentView(ALL_VIEW)
+							: undefined}
+					>
+						<img src={streamsIcon} alt="" />
+						All streams
+					</a>
+				</li>
 				{#each VIEWS as view (view.name)}
 					<li>
 						<a
@@ -44,17 +55,6 @@
 						</a>
 					</li>
 				{/each}
-				<li>
-					<a
-						href={resolve('/streams/[view]', { view: ALL_VIEW })}
-						aria-current={page.route.id?.startsWith('/streams/[view]')
-							? currentView(ALL_VIEW)
-							: undefined}
-					>
-						<img src={streamsIcon} alt="" />
-						All streams
-					</a>
-				</li>
 			</ul>
 		</li>
 		<li>
