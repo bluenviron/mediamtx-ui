@@ -1,8 +1,6 @@
-import type { UIView, UIViewPath } from '#lib/services/api/config/types.ts';
+import type { LiveProtocol, UIView, UIViewPath } from '#lib/services/api/config/types.ts';
 
 export const ALL_VIEW = 'all';
-
-export type LiveProtocol = 'moq' | 'hls' | 'webrtc';
 
 interface ServerParameters {
 	liveProtocol: LiveProtocol;
