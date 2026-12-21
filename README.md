@@ -16,7 +16,7 @@
 
 Web-based user interface of [MediaMTX](https://github.com/bluenviron/mediamtx), built on SvelteKit.
 
-This will be embedded into all MediaMTX releases and shouldn't be downloaded unless you want to test or edit it.
+This is embedded into all MediaMTX releases and shouldn't be downloaded unless you want to test or edit it.
 
 ## Local development
 
@@ -38,11 +38,23 @@ This will be embedded into all MediaMTX releases and shouldn't be downloaded unl
 
 5. Visit https://localhost:5173
 
-## Usage in production
+## Override embedded UI in MediaMTX
 
-The UI is intended to be served embedded inside MediaMTX, in a dedicated listener (https://localhost:8050).
+1. Install NodeJS `>= 26`, pnpm `>= 12`.
 
-Check out the [MediaMTX pull request](https://github.com/bluenviron/mediamtx/pull/6650) that adds the UI to the server.
+2. Install dependencies:
+
+   ```sh
+   pnpm install
+   ```
+
+3. Compile the UI:
+
+   ```sh
+   pnpm build
+   ```
+
+4. Copy the `build` folder into `mediamtx/internal/ui/`.
 
 ## License
 
