@@ -3,14 +3,11 @@
 	import { tick } from 'svelte';
 
 	import downloadIcon from '#lib/assets/icons/playback-download.svg';
-	import fasterIcon from '#lib/assets/icons/playback-faster.svg';
 	import liveIcon from '#lib/assets/icons/playback-live.svg';
 	import pauseIcon from '#lib/assets/icons/playback-pause.svg';
 	import playIcon from '#lib/assets/icons/playback-play.svg';
-	import resetSpeedIcon from '#lib/assets/icons/playback-reset-speed.svg';
 	import skipBackIcon from '#lib/assets/icons/playback-skip-back.svg';
 	import skipForwardIcon from '#lib/assets/icons/playback-skip-forward.svg';
-	import slowerIcon from '#lib/assets/icons/playback-slower.svg';
 	import Button from '#lib/components/Button.svelte';
 	import DownloadRecordingDialog from '#lib/components/DownloadRecordingDialog.svelte';
 	import InputRange from '#lib/components/InputRange.svelte';
@@ -265,11 +262,6 @@
 		}
 	};
 
-	const stepPlaybackRate = (direction: 1 | -1) => {
-		const index = PLAYBACK_RATES.indexOf(playbackRate) + direction;
-		onSetPlaybackRate(PLAYBACK_RATES[clamp(index, 0, PLAYBACK_RATES.length - 1)]);
-	};
-
 	const hasRecordingAt = (timeMs: number) =>
 		recordingRanges.some(({ startMs, endMs }) => timeMs >= startMs && timeMs < endMs);
 
@@ -319,14 +311,6 @@
 						disabled={skipBackTarget === null}
 					/>
 				</Tooltip>
-				<Tooltip text={!playbackPosition ? undefined : 'Decrease speed'}>
-					<Button
-						compact
-						icon={slowerIcon}
-						onclick={() => stepPlaybackRate(-1)}
-						disabled={!playbackPosition}
-					/>
-				</Tooltip>
 				<Tooltip
 					text={!playbackPosition || recordingsExhausted ? undefined : paused ? 'Play' : 'Pause'}
 				>
@@ -335,22 +319,6 @@
 						icon={paused ? playIcon : pauseIcon}
 						onclick={onTogglePause}
 						disabled={!playbackPosition || recordingsExhausted}
-					/>
-				</Tooltip>
-				<Tooltip text={!playbackPosition || playbackRate === 1 ? undefined : 'Reset speed'}>
-					<Button
-						compact
-						icon={resetSpeedIcon}
-						onclick={() => onSetPlaybackRate(1)}
-						disabled={!playbackPosition || playbackRate === 1}
-					/>
-				</Tooltip>
-				<Tooltip text={!playbackPosition ? undefined : 'Increase speed'}>
-					<Button
-						compact
-						icon={fasterIcon}
-						onclick={() => stepPlaybackRate(1)}
-						disabled={!playbackPosition}
 					/>
 				</Tooltip>
 				<Tooltip
@@ -362,6 +330,19 @@
 						onclick={() => skipTo(skipForwardTarget)}
 						disabled={skipForwardTarget === null}
 					/>
+				</Tooltip>
+				<Tooltip text={!playbackPosition ? undefined : 'Playback speed'}>
+					<Select
+						aria-label="Playback speed"
+						style="width: 88px; height: 2rem; padding: 0 30px 0 11px"
+						value={playbackRate}
+						onchange={(event) => onSetPlaybackRate(Number(event.currentTarget.value))}
+						disabled={!playbackPosition}
+					>
+						{#each PLAYBACK_RATES as rate (rate)}
+							<option value={rate}>{rate}x</option>
+						{/each}
+					</Select>
 				</Tooltip>
 				<Tooltip text={!playbackPosition ? undefined : 'Download recording'}>
 					<Button
