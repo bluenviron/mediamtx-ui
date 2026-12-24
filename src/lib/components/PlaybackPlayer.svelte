@@ -10,6 +10,8 @@
 		position,
 		paused,
 		playbackRate,
+		muted,
+		volume,
 		onEnded,
 		onError,
 		onProgress
@@ -19,6 +21,8 @@
 		position: Date;
 		paused: boolean;
 		playbackRate: number;
+		muted: boolean;
+		volume: number;
 		onEnded: (elapsedSeconds: number) => void;
 		onError: () => void;
 		onProgress: (elapsedSeconds: number) => void;
@@ -31,6 +35,12 @@
 	$effect(() => {
 		if (video) {
 			video.playbackRate = playbackRate;
+		}
+	});
+
+	$effect(() => {
+		if (video) {
+			video.volume = volume;
 		}
 	});
 
@@ -53,7 +63,7 @@
 			bind:this={video}
 			{src}
 			autoplay
-			muted
+			{muted}
 			onended={(event) => onEnded(event.currentTarget.currentTime)}
 			onerror={onError}
 			ontimeupdate={(event) => onProgress(event.currentTarget.currentTime)}
