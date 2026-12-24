@@ -4,7 +4,7 @@
 	let { children, fixedLayout = false }: { children: Snippet; fixedLayout?: boolean } = $props();
 </script>
 
-<table class:fixed-layout={fixedLayout}>
+<table class={{ 'fixed-layout': fixedLayout }}>
 	{@render children()}
 </table>
 
