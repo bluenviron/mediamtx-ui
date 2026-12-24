@@ -232,6 +232,9 @@ importers:
       typescript-eslint:
         specifier: ^8.76.0
         version: 8.76.0(eslint@10.17.0)(typescript@6.0.3)
+      undici:
+        specifier: ^8.14.1
+        version: 8.14.1
       vite:
         specifier: ^8.4.4
         version: 8.4.4(@types/node@26.6.12)
@@ -1290,6 +1293,10 @@ packages:
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
+    engines: {node: '>=22.19.0'}
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
@@ -2377,6 +2384,8 @@ snapshots:
   typescript@6.0.3: {}
 
   undici-types@8.9.0: {}
+
+  undici@8.14.1: {}
 
   uri-js@4.4.1:
     dependencies:
