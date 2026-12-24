@@ -30,7 +30,7 @@
 {#if globalConf.isError}
 	<p>Error: {globalConf.error.message}</p>
 {:else if globalConf.data}
-	{@const conf = globalConf.data}
+	{const conf = $derived(globalConf.data)}
 	<ConfView>
 		<ConfSection title="General">
 			<ConfParam

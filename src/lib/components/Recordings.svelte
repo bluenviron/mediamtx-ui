@@ -401,9 +401,7 @@
 			</div>
 
 			<div
-				class="timeline"
-				class:pannable={canPan}
-				class:dragging={draggingTimeline}
+				class={['timeline', { pannable: canPan, dragging: draggingTimeline }]}
 				bind:clientWidth={timelineWidth}
 				bind:this={timelineElement}
 				onpointerdown={onTimelinePointerDown}

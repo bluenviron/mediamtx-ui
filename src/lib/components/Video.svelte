@@ -4,6 +4,8 @@
 	import LivePlayer from '#lib/components/LivePlayer.svelte';
 	import PlaybackPlayer from '#lib/components/PlaybackPlayer.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
+	import VolumeControl from '#lib/components/VolumeControl.svelte';
+	import { LIVE_PROTOCOL } from '#lib/config.ts';
 
 	let {
 		name,
@@ -27,6 +29,9 @@
 
 	let container = $state<HTMLDivElement>();
 	let isFullscreen = $state(false);
+	let muted = $state(true);
+	let volume = $state(1);
+	const isPlayback = $derived(playbackStart !== null && playbackPosition !== null);
 	const fullscreenLabel = $derived(isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
 
 	const updateFullscreen = () => {
@@ -52,12 +57,18 @@
 			position={playbackPosition}
 			{paused}
 			{playbackRate}
+			{muted}
+			{volume}
 			{onEnded}
 			{onError}
 			{onProgress}
 		/>
 	{:else}
-		<LivePlayer {name} />
+		<LivePlayer {name} {muted} {volume} />
+	{/if}
+	<!-- the MoQ page provides its own unmute button -->
+	{#if isPlayback || LIVE_PROTOCOL !== 'moq'}
+		<VolumeControl bind:muted bind:volume />
 	{/if}
 	<Tooltip text={fullscreenLabel} class="fullscreen-tooltip">
 		<button

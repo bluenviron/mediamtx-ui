@@ -11,11 +11,11 @@
 		"dev": "vite dev",
 		"format": "eslint --fix . && stylelint --fix \"src/**/*.svelte\" && prettier --write .",
 		"lint": "pnpm run lint:lockfile && pnpm run lint:eslint && pnpm run lint:stylelint && pnpm run lint:prettier && pnpm run lint:svelte-check",
-		"lint:eslint": "eslint .",
+		"lint:eslint": "eslint . --max-warnings 0",
 		"lint:lockfile": "pnpm install --frozen-lockfile --lockfile-only",
 		"lint:prettier": "prettier --check .",
-		"lint:stylelint": "stylelint \"src/**/*.svelte\"",
-		"lint:svelte-check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"lint:stylelint": "stylelint \"src/**/*.svelte\" --max-warnings 0",
+		"lint:svelte-check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"prepare": "svelte-kit sync || echo ''",
 		"preview": "vite preview"
 	},
@@ -42,6 +42,7 @@
 		"svelte-check": "^4.8.1",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.76.0",
+		"undici": "^8.14.1",
 		"vite": "^8.4.4"
 	},
 	"packageManager": "pnpm@12.18.0"

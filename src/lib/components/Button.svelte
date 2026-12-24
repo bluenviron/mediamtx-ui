@@ -42,13 +42,13 @@
 		rel={target === '_blank' ? 'noopener' : undefined}
 		aria-label={ariaLabel}
 		aria-disabled={disabled ? 'true' : undefined}
-		class:compact
+		class={{ compact }}
 	>
 		{@render label()}
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<button {type} {disabled} {onclick} {popovertarget} aria-label={ariaLabel} class:compact>
+	<button {type} {disabled} {onclick} {popovertarget} aria-label={ariaLabel} class={{ compact }}>
 		{@render label()}
 	</button>
 {/if}

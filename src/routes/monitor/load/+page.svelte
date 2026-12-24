@@ -89,7 +89,7 @@
 		{/each}
 	</TabList>
 
-	{@const result = results[activeTab]}
+	{const result = $derived(results[activeTab])}
 	<TabContent>
 		{#if result instanceof Error}
 			<p>{result.message}</p>
