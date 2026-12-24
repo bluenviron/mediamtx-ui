@@ -1,7 +1,10 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
-import { Transform } from 'node:stream';
+import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { Agent } from 'undici';
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 
 import udpProxyPlugin from './udpProxyPlugin.ts';
@@ -17,58 +20,36 @@ const prefixLocation = (prefix: string): NonNullable<ProxyOptions['configure']> 
 	};
 };
 
-const configureMoQProxy = (): NonNullable<ProxyOptions['configure']> => {
-	return (proxy, options) => {
-		prefixLocation('/moq')(proxy, options);
-		proxy.on('proxyReq', (request) => {
-			request.setHeader('accept-encoding', 'identity');
-		});
-		proxy.on('proxyRes', (response, _request, clientResponse) => {
-			response.on('error', (error) => clientResponse.destroy(error));
-			for (const header of [
-				...(response.headers.connection?.split(',') ?? []),
-				'connection',
-				'keep-alive',
-				'proxy-connection',
-				'te',
-				'trailer',
-				'transfer-encoding',
-				'upgrade'
-			]) {
-				delete response.headers[header.trim().toLowerCase()];
-			}
-			if (!response.headers['content-type']?.startsWith('text/html')) {
-				clientResponse.writeHead(response.statusCode ?? 502, response.headers);
-				response.pipe(clientResponse);
-				return;
-			}
+const forwardMoQResponse = async (
+	response: Response,
+	_request: IncomingMessage,
+	clientResponse: ServerResponse
+) => {
+	const headers: OutgoingHttpHeaders = Object.fromEntries(response.headers);
 
-			delete response.headers['content-length'];
-			delete response.headers.etag;
-			clientResponse.writeHead(response.statusCode ?? 502, response.headers);
-			const chunks: Buffer[] = [];
-			response
-				.pipe(
-					new Transform({
-						transform(chunk, _encoding, callback) {
-							chunks.push(Buffer.from(chunk));
-							callback();
-						},
-						flush(callback) {
-							const html = Buffer.concat(chunks).toString('utf8');
-							callback(
-								null,
-								html.replaceAll(
-									'url: wtURL.toString(),',
-									'url: wtURL.toString().replace(window.location.origin + "/moq", window.location.origin),'
-								)
-							);
-						}
-					})
-				)
-				.pipe(clientResponse);
-		});
-	};
+	// add prefix to Location header
+	const location = response.headers.get('location');
+	if (location?.startsWith('/') && !location.startsWith('//')) {
+		headers.location = '/moq' + location;
+	}
+
+	// add prefix to URL in JS MoQ reader
+	if (response.body && response.headers.get('content-type')?.startsWith('text/html')) {
+		delete headers['content-length'];
+		delete headers.etag;
+		const html = (await response.text()).replaceAll(
+			'url: wtURL.toString(),',
+			'url: wtURL.toString().replace(window.location.origin + "/moq", window.location.origin),'
+		);
+		clientResponse.writeHead(response.status, headers).end(html);
+	} else {
+		clientResponse.writeHead(response.status, headers);
+		if (response.body) {
+			await pipeline(Readable.from(response.body), clientResponse);
+		} else {
+			clientResponse.end();
+		}
+	}
 };
 
 export default defineConfig(({ mode }) => {
@@ -119,10 +100,15 @@ export default defineConfig(({ mode }) => {
 				'/moq': {
 					target: `https://${mediamtxHost}:8892`,
 					changeOrigin: true,
-					secure: false,
 					rewrite: (path) => path.replace(/^\/moq/, ''),
 					selfHandleResponse: true,
-					configure: configureMoQProxy()
+					fetchOptions: {
+						requestOptions: {
+							redirect: 'manual',
+							dispatcher: new Agent({ allowH2: true, connect: { rejectUnauthorized: false } })
+						},
+						onAfterResponse: forwardMoQResponse
+					}
 				},
 				'/webrtc': {
 					target: `http://${mediamtxHost}:8889`,

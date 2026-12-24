@@ -42,6 +42,7 @@
 		"svelte-check": "^4.8.1",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.76.0",
+		"undici": "^8.14.1",
 		"vite": "^8.4.4"
 	},
 	"packageManager": "pnpm@12.18.0"
