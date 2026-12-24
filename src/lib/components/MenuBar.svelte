@@ -25,7 +25,9 @@
 
 <aside>
 	<div class="logo">
-		<img src={logo} alt="Logo" />
+		<a href={resolve('/streams/[view]', { view: ALL_VIEW })} aria-label="All streams">
+			<img src={logo} alt="" />
+		</a>
 	</div>
 	<ul>
 		<li>
@@ -126,7 +128,7 @@
 		height: 45px;
 		margin-bottom: 60px;
 	}
-	.logo img {
+	.logo a img {
 		height: 100%;
 		width: 100%;
 		object-fit: contain;
@@ -162,6 +164,14 @@
 	a[aria-current] {
 		background: rgb(255 255 255 / 10%);
 		border-color: #666;
+	}
+	.logo a {
+		height: 100%;
+		padding: 0;
+		border: 0;
+	}
+	.logo a:hover {
+		background: none;
 	}
 	a img {
 		width: 20px;
