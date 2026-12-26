@@ -35,8 +35,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: mediamtx-ui.tar.gz
           path: mediamtx-ui.tar.gz
+          archive: false
 
   notarize:
     needs: build
@@ -57,8 +57,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: checksums.sha256
           path: bundle/checksums.sha256
+          archive: false
 
   github_release:
     needs: notarize
