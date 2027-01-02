@@ -11,6 +11,7 @@
 		icon,
 		compact = false,
 		ariaLabel,
+		popovertarget,
 		type = 'button'
 	}: {
 		href?: string;
@@ -21,6 +22,7 @@
 		icon?: string;
 		compact?: boolean;
 		ariaLabel?: string;
+		popovertarget?: HTMLButtonAttributes['popovertarget'];
 		type?: HTMLButtonAttributes['type'];
 	} = $props();
 </script>
@@ -46,7 +48,7 @@
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<button {type} {disabled} {onclick} aria-label={ariaLabel} class={{ compact }}>
+	<button {type} {disabled} {onclick} {popovertarget} aria-label={ariaLabel} class={{ compact }}>
 		{@render label()}
 	</button>
 {/if}

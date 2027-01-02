@@ -74,10 +74,22 @@
 		return left >= 0 && left <= 100 ? left : null;
 	});
 
-	const selectAt = (event: MouseEvent) => {
-		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-		const fraction = (event.clientX - rect.left) / rect.width;
-		onSelect(new Date(startMs + fraction * spanMs));
+	// stored as a fraction, so that the time stays right when the range changes under the pointer
+	let hoverFraction = $state<number | null>(null);
+
+	const toTime = (fraction: number) => new Date(startMs + fraction * spanMs);
+
+	const computeFraction = (event: MouseEvent) => {
+		const box = event.currentTarget as HTMLElement;
+		// exclude borders, since content is positioned inside them
+		const x = event.clientX - box.getBoundingClientRect().left - box.clientLeft;
+		return Math.min(Math.max(x / box.clientWidth, 0), 1);
+	};
+
+	const selectAt = (event: MouseEvent) => onSelect(toTime(computeFraction(event)));
+
+	const onPointerMove = (event: PointerEvent) => {
+		hoverFraction = event.pointerType === 'touch' ? null : computeFraction(event);
 	};
 </script>
 
@@ -86,8 +98,22 @@
 		{#each ticks as tick (tick.left)}
 			<span class="tick" style:left="{tick.left}%">{tick.label}</span>
 		{/each}
+		{#if hoverFraction !== null}
+			<span
+				class="hover-time"
+				style:left="{hoverFraction * 100}%"
+				style:transform="translateX({-hoverFraction * 100}%)"
+			>
+				{toTime(hoverFraction).toLocaleString()}
+			</span>
+		{/if}
 	</div>
-	<div class="box" onclick={selectAt}>
+	<div
+		class="box"
+		onclick={selectAt}
+		onpointermove={onPointerMove}
+		onpointerleave={() => (hoverFraction = null)}
+	>
 		{#each ticks as tick (tick.left)}
 			<div class="gridline" style:left="{tick.left}%"></div>
 		{/each}
@@ -96,6 +122,9 @@
 		{/each}
 		{#if markerLeft !== null}
 			<div class="marker" style:left="{markerLeft}%"></div>
+		{/if}
+		{#if hoverFraction !== null}
+			<div class="hover-line" style:left="{hoverFraction * 100}%"></div>
 		{/if}
 	</div>
 	<div class="axis">
@@ -139,6 +168,26 @@
 		width: 3px;
 		margin-left: -1.5px;
 		background: #1399f2;
+		pointer-events: none;
+	}
+	.hover-line {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		border-left: 1px solid #555;
+		pointer-events: none;
+	}
+	.hover-time {
+		position: absolute;
+		bottom: 0;
+		z-index: 1;
+		padding: 3px 8px;
+		border: 1px solid #525252;
+		border-radius: 4px;
+		background: #262626;
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 		pointer-events: none;
 	}
 	.axis {

@@ -42,6 +42,12 @@
 	select:enabled:hover {
 		border-color: #999;
 	}
+	.select:has(> select:disabled) {
+		opacity: 0.5;
+	}
+	select:disabled {
+		cursor: not-allowed;
+	}
 	select:focus {
 		outline: 2px solid #999;
 		outline-offset: 2px;

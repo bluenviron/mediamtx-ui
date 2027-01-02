@@ -3,20 +3,19 @@
 	import { tick } from 'svelte';
 
 	import downloadIcon from '#lib/assets/icons/playback-download.svg';
-	import fasterIcon from '#lib/assets/icons/playback-faster.svg';
 	import liveIcon from '#lib/assets/icons/playback-live.svg';
 	import pauseIcon from '#lib/assets/icons/playback-pause.svg';
 	import playIcon from '#lib/assets/icons/playback-play.svg';
-	import resetSpeedIcon from '#lib/assets/icons/playback-reset-speed.svg';
 	import skipBackIcon from '#lib/assets/icons/playback-skip-back.svg';
 	import skipForwardIcon from '#lib/assets/icons/playback-skip-forward.svg';
-	import slowerIcon from '#lib/assets/icons/playback-slower.svg';
 	import Button from '#lib/components/Button.svelte';
+	import DayPicker from '#lib/components/DayPicker.svelte';
 	import DownloadRecordingDialog from '#lib/components/DownloadRecordingDialog.svelte';
 	import InputRange from '#lib/components/InputRange.svelte';
 	import RecordingTimeline from '#lib/components/RecordingTimeline.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
+	import { addDays, startOfDay } from '#lib/days.ts';
 	import { playbackQueries } from '#lib/services/playback/queries.ts';
 
 	const {
@@ -55,7 +54,10 @@
 	let requestedSpanMs = $state(Infinity);
 	let now = $state(Date.now());
 	let timelineWidth = $state(0);
+	// null means the end of the timeline
 	let requestedViewEndMs = $state<number | null>(null);
+	// when set, the timeline is restricted to this day
+	let selectedDay = $state<number | null>(null);
 	let timelineElement = $state<HTMLElement>();
 	let scrollbarElement = $state<HTMLElement>();
 	let timelineDrag: { pointerId: number; x: number } | undefined;
@@ -97,22 +99,32 @@
 				: oldestRecordingMs
 	);
 	const minSpanMs = $derived(Math.max(timelineWidth, 1) * MIN_MS_PER_PIXEL);
-	const maxSpanMs = $derived(Math.max(now - timelineStartMs, minSpanMs));
+	const allDaysSpanMs = $derived(Math.max(now - timelineStartMs, minSpanMs));
+	const timelineEndMs = $derived(
+		selectedDay === null ? now : Math.min(addDays(selectedDay, 1), now)
+	);
+	const maxSpanMs = $derived(
+		selectedDay === null ? allDaysSpanMs : Math.max(timelineEndMs - selectedDay, minSpanMs)
+	);
 	const canShowYesterday = $derived(hasHistoryBeforeToday && yesterday.spanMs >= minSpanMs);
 	const spanMs = $derived(clamp(requestedSpanMs, minSpanMs, maxSpanMs));
 
-	const oldestViewEndMs = $derived(now - maxSpanMs + spanMs);
+	const oldestViewEndMs = $derived(timelineEndMs - maxSpanMs + spanMs);
 	const canPan = $derived(spanMs < maxSpanMs);
-	const viewEndMs = $derived(clamp(requestedViewEndMs ?? now, oldestViewEndMs, now));
+	const viewEndMs = $derived(
+		clamp(requestedViewEndMs ?? timelineEndMs, oldestViewEndMs, timelineEndMs)
+	);
 	const viewRange = $derived(computeViewRange(viewEndMs, spanMs));
 
 	const scrollPosition = $derived(
-		now === oldestViewEndMs ? 1 : (viewEndMs - oldestViewEndMs) / (now - oldestViewEndMs)
+		timelineEndMs === oldestViewEndMs
+			? 1
+			: (viewEndMs - oldestViewEndMs) / (timelineEndMs - oldestViewEndMs)
 	);
 
 	const panBy = (deltaMs: number) => {
-		const end = clamp(viewEndMs + deltaMs, oldestViewEndMs, now);
-		requestedViewEndMs = end === now ? null : end;
+		const end = clamp(viewEndMs + deltaMs, oldestViewEndMs, timelineEndMs);
+		requestedViewEndMs = end === timelineEndMs ? null : end;
 	};
 
 	const onTimelinePointerDown = (event: PointerEvent) => {
@@ -168,7 +180,9 @@
 		}
 		const position = element.scrollLeft / max;
 		const atRightEdge = max - element.scrollLeft <= 1;
-		requestedViewEndMs = atRightEdge ? null : oldestViewEndMs + position * (now - oldestViewEndMs);
+		requestedViewEndMs = atRightEdge
+			? null
+			: oldestViewEndMs + position * (timelineEndMs - oldestViewEndMs);
 	};
 
 	const WHEEL_ZOOM_SENSITIVITY = 0.002;
@@ -195,7 +209,9 @@
 	const selectedPreset = $derived(
 		canShowYesterday && viewEndMs === yesterday.endMs && spanMs === yesterday.spanMs
 			? 'yesterday'
-			: (ZOOM_PRESETS.find((preset) => preset.value === spanMs)?.value ?? '')
+			: selectedDay !== null
+				? ''
+				: (ZOOM_PRESETS.find((preset) => preset.value === spanMs)?.value ?? '')
 	);
 
 	const zoomPosition = $derived(
@@ -212,17 +228,21 @@
 	const zoomTo = (newSpanMs: number, anchor = computeZoomAnchor()) => {
 		const span = clamp(newSpanMs, minSpanMs, maxSpanMs);
 		const anchorFraction = (viewEndMs - anchor) / spanMs;
-		const end = clamp(anchor + anchorFraction * span, now - maxSpanMs + span, now);
+		const end = clamp(
+			anchor + anchorFraction * span,
+			timelineEndMs - maxSpanMs + span,
+			timelineEndMs
+		);
 		requestedSpanMs = span;
-		requestedViewEndMs = end === now ? null : end;
+		requestedViewEndMs = end === timelineEndMs ? null : end;
 	};
 
 	const selectPreset = async (event: Event) => {
 		const select = event.currentTarget as HTMLSelectElement;
 		if (select.value === 'yesterday') {
-			requestedSpanMs = yesterday.spanMs;
-			requestedViewEndMs = yesterday.endMs;
-		} else if (selectedPreset === 'yesterday') {
+			selectDay(yesterday.startMs);
+		} else if (selectedDay !== null) {
+			selectedDay = null;
 			requestedSpanMs = Number(select.value);
 			requestedViewEndMs = null;
 		} else {
@@ -230,6 +250,24 @@
 		}
 		await tick();
 		select.value = String(selectedPreset);
+	};
+
+	const recordedDays = $derived(
+		new Set(
+			recordingRanges.flatMap(({ startMs, endMs }) => {
+				const days: number[] = [];
+				for (let day = startOfDay(startMs); day < endMs; day = addDays(day, 1)) {
+					days.push(day);
+				}
+				return days;
+			})
+		)
+	);
+
+	const selectDay = (day: number | null) => {
+		selectedDay = day;
+		requestedSpanMs = Infinity;
+		requestedViewEndMs = null;
 	};
 
 	const setZoomPosition = (event: Event) => {
@@ -263,11 +301,6 @@
 			}
 			downloadDialog?.showModal(playbackPosition);
 		}
-	};
-
-	const stepPlaybackRate = (direction: 1 | -1) => {
-		const index = PLAYBACK_RATES.indexOf(playbackRate) + direction;
-		onSetPlaybackRate(PLAYBACK_RATES[clamp(index, 0, PLAYBACK_RATES.length - 1)]);
 	};
 
 	const hasRecordingAt = (timeMs: number) =>
@@ -319,14 +352,6 @@
 						disabled={skipBackTarget === null}
 					/>
 				</Tooltip>
-				<Tooltip text={!playbackPosition ? undefined : 'Decrease speed'}>
-					<Button
-						compact
-						icon={slowerIcon}
-						onclick={() => stepPlaybackRate(-1)}
-						disabled={!playbackPosition}
-					/>
-				</Tooltip>
 				<Tooltip
 					text={!playbackPosition || recordingsExhausted ? undefined : paused ? 'Play' : 'Pause'}
 				>
@@ -335,22 +360,6 @@
 						icon={paused ? playIcon : pauseIcon}
 						onclick={onTogglePause}
 						disabled={!playbackPosition || recordingsExhausted}
-					/>
-				</Tooltip>
-				<Tooltip text={!playbackPosition || playbackRate === 1 ? undefined : 'Reset speed'}>
-					<Button
-						compact
-						icon={resetSpeedIcon}
-						onclick={() => onSetPlaybackRate(1)}
-						disabled={!playbackPosition || playbackRate === 1}
-					/>
-				</Tooltip>
-				<Tooltip text={!playbackPosition ? undefined : 'Increase speed'}>
-					<Button
-						compact
-						icon={fasterIcon}
-						onclick={() => stepPlaybackRate(1)}
-						disabled={!playbackPosition}
 					/>
 				</Tooltip>
 				<Tooltip
@@ -362,6 +371,19 @@
 						onclick={() => skipTo(skipForwardTarget)}
 						disabled={skipForwardTarget === null}
 					/>
+				</Tooltip>
+				<Tooltip text={!playbackPosition ? undefined : 'Playback speed'}>
+					<Select
+						aria-label="Playback speed"
+						style="width: 88px; height: 2rem; padding: 0 30px 0 11px"
+						value={playbackRate}
+						onchange={(event) => onSetPlaybackRate(Number(event.currentTarget.value))}
+						disabled={!playbackPosition}
+					>
+						{#each PLAYBACK_RATES as rate (rate)}
+							<option value={rate}>{rate}x</option>
+						{/each}
+					</Select>
 				</Tooltip>
 				<Tooltip text={!playbackPosition ? undefined : 'Download recording'}>
 					<Button
@@ -407,18 +429,19 @@
 					aria-label="Zoom timeline"
 				/>
 				<Select aria-label="Zoom presets" value={selectedPreset} onchange={selectPreset}>
-					<option value="" disabled>Pick a range</option>
+					<option value="" disabled hidden>Pick a range</option>
 					{#each ZOOM_PRESETS as { label, value } (value)}
 						<option
 							{value}
 							disabled={value === 'yesterday'
 								? !canShowYesterday
-								: value < minSpanMs || value > maxSpanMs}
+								: value < minSpanMs || value > allDaysSpanMs}
 						>
 							{label}
 						</option>
 					{/each}
 				</Select>
+				<DayPicker value={selectedDay} availableDays={recordedDays} {now} onSelect={selectDay} />
 			</div>
 		{/if}
 	</div>
